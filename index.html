@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A365 by Annata — Your business, your way</title>
+<style>
+  :root, .sw-root {
+    --sw-bg: #0B1220;
+    --sw-ink: #F5F5F7;
+    --sw-accent: #F83620;
+    --sw-accent-2: #0078D4;
+    --sw-muted: rgba(245,245,247,0.68);
+    --sw-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--sw-bg); color:var(--sw-ink); font-family:var(--sw-font); }
+  #world { position:relative; }
+
+  /* ---------- top brand bar ---------- */
+  .sw-brandbar {
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; pointer-events:none;
+    font-size:14px; letter-spacing:.02em;
+  }
+  .sw-brandbar .sw-brand { font-weight:700; pointer-events:auto; }
+  .sw-brandbar .sw-brand span { color:var(--sw-accent); }
+  .sw-brandbar .sw-cta-mini {
+    pointer-events:auto; text-decoration:none; color:var(--sw-bg); background:var(--sw-ink);
+    padding:8px 16px; border-radius:999px; font-weight:600; font-size:13px;
+    opacity:0; transform:translateY(-6px); transition:opacity .3s, transform .3s;
+  }
+  .sw-brandbar .sw-cta-mini.sw-show { opacity:1; transform:translateY(0); }
+
+  /* ---------- scroll spacer & pinned stage ---------- */
+  .sw-scrollspace { position:relative; }
+  .sw-stage {
+    position:sticky; top:0; height:100vh; width:100%; overflow:hidden;
+    background:#000;
+  }
+  @supports (height: 100dvh) {
+    .sw-stage { height:100dvh; }
+  }
+  .sw-video-layer {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; opacity:0; transition:opacity .35s linear;
+    will-change:opacity;
+  }
+  .sw-video-layer.sw-active { opacity:1; }
+  .sw-scrim {
+    position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 42%, rgba(0,0,0,0) 68%),
+               linear-gradient(0deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 32%);
+    pointer-events:none;
+  }
+
+  /* ---------- section copy ---------- */
+  .sw-copy {
+    position:absolute; left:6%; bottom:12%; max-width:520px;
+    opacity:0; transform:translateY(18px);
+    transition:opacity .5s ease, transform .5s ease;
+    pointer-events:none;
+  }
+  .sw-copy.sw-visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+  .sw-copy .sw-eyebrow {
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--sw-accent-color, var(--sw-accent)); margin-bottom:14px;
+  }
+  .sw-copy h2 {
+    font-size:clamp(28px, 4.2vw, 46px); line-height:1.08; margin:0 0 14px; font-weight:700;
+    text-shadow:0 2px 24px rgba(0,0,0,.35);
+  }
+  .sw-copy p { font-size:16px; line-height:1.55; color:var(--sw-muted); margin:0 0 18px; max-width:44ch; }
+  .sw-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .sw-tag {
+    font-size:12px; padding:6px 12px; border-radius:999px; border:1px solid rgba(245,245,247,.3);
+    color:var(--sw-ink); background:rgba(245,245,247,.06);
+  }
+  .sw-cta {
+    display:inline-block; padding:13px 26px; border-radius:999px; font-weight:700; font-size:15px;
+    background:var(--sw-accent); color:#fff; text-decoration:none;
+    box-shadow:0 8px 24px rgba(248,54,32,.35);
+  }
+
+  /* ---------- route rail ---------- */
+  .sw-rail {
+    position:fixed; right:22px; top:50%; transform:translateY(-50%); z-index:40;
+    display:flex; flex-direction:column; gap:14px; align-items:center;
+  }
+  .sw-rail button {
+    width:9px; height:9px; border-radius:50%; border:1px solid rgba(245,245,247,.55);
+    background:transparent; padding:0; cursor:pointer; transition:all .25s;
+  }
+  .sw-rail button.sw-active { background:var(--sw-ink); transform:scale(1.35); }
+
+  /* ---------- scroll hint ---------- */
+  .sw-scrollhint {
+    position:absolute; left:50%; bottom:34px; transform:translateX(-50%);
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--sw-muted);
+    opacity:1; transition:opacity .4s;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .sw-scrollhint::after {
+    content:""; width:1px; height:26px; background:linear-gradient(var(--sw-muted), transparent);
+    animation:sw-hint-move 1.6s ease-in-out infinite;
+  }
+  @keyframes sw-hint-move { 0%{opacity:0; transform:translateY(-4px);} 40%{opacity:1;} 100%{opacity:0; transform:translateY(14px);} }
+
+  /* ---------- reduced-motion / no-js fallback ---------- */
+  .sw-fallback { display:none; }
+  .sw-fallback section {
+    position:relative; min-height:100vh; display:flex; align-items:flex-end;
+    background-size:cover; background-position:center; padding:8vh 6% ;
+  }
+  @supports (min-height: 100dvh) {
+    .sw-fallback section { min-height:100dvh; }
+  }
+
+  /* ---------- small-screen tweaks ---------- */
+  @media (max-width: 640px) {
+    .sw-copy { left:5%; right:5%; bottom:14%; max-width:none; }
+    .sw-copy p { max-width:none; }
+    .sw-rail { right:12px; gap:10px; }
+    .sw-brandbar { padding:14px 16px; }
+  }
+  .sw-fallback section .sw-scrim { position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.65), rgba(0,0,0,.15)); }
+  .sw-fallback .sw-copy { position:relative; opacity:1; transform:none; max-width:560px; }
+  @media (prefers-reduced-motion: reduce) {
+    .sw-scrollspace { display:none; }
+    .sw-fallback { display:block; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sw-brandbar">
+  <div class="sw-brand">Annata <span>·</span> A365</div>
+  <a class="sw-cta-mini" id="swMiniCta" href="https://annata.net/solutions/" target="_blank" rel="noopener">Discover A365</a>
+</div>
+
+<div id="world"></div>
+
+<!-- Static fallback for prefers-reduced-motion / no JS -->
+<noscript>
+  <div class="sw-fallback" style="display:block;" id="swNoScriptFallback"></div>
+</noscript>
+
+<script>
+(function () {
+  var SECTIONS = [
+    {
+      id: 'showroom',
+      still: 'assets/showroom.png',
+      clip:  'assets/dive-showroom.mp4',
+      duration: 8, accent: '#F83620',
+      eyebrow: 'Sales & CRM',
+      title: 'Every customer, one view.',
+      body: 'A365 unifies your CRM so every lead, test drive, and deal history lives in one place — no switching systems to know your customer.',
+      tags: ['Lead tracking', '360° customer view', 'Mobile-ready']
+    },
+    {
+      id: 'workshop',
+      still: 'assets/workshop.png',
+      clip:  'assets/dive-workshop.mp4',
+      duration: 8, accent: '#0078D4',
+      eyebrow: 'Aftersales & DMS',
+      title: 'Every repair, on schedule.',
+      body: 'From work orders to warranty claims, A365 keeps your service bays moving and technicians backed by real-time vehicle history.',
+      tags: ['Work orders', 'Warranty', 'Field & workshop mechanic']
+    },
+    {
+      id: 'parts',
+      still: 'assets/parts.png',
+      clip:  'assets/dive-parts.mp4',
+      duration: 8, accent: '#F83620',
+      eyebrow: 'Parts & Inventory',
+      title: 'Every part, in stock.',
+      body: 'Real-time inventory across every warehouse and dealership means the right part is where — and when — you need it.',
+      tags: ['Inventory sync', 'Multi-location', 'Procurement']
+    },
+    {
+      id: 'fleet',
+      still: 'assets/fleet.png',
+      clip:  'assets/dive-fleet.mp4',
+      duration: 8, accent: '#0078D4',
+      eyebrow: 'Rental & Fleet',
+      title: 'Every vehicle, tracked.',
+      body: 'Contracts, utilization, and maintenance schedules for your entire rental and fleet business, visible in one dashboard.',
+      tags: ['Contract management', 'Utilization', 'Maintenance']
+    },
+    {
+      id: 'cloud',
+      still: 'assets/cloud.png',
+      clip:  'assets/dive-cloud.mp4',
+      duration: 8, accent: '#8FB8FF',
+      eyebrow: 'Powered by Microsoft',
+      title: 'One cloud, every operation.',
+      body: 'Built on Microsoft Dynamics 365, Azure, and Copilot — A365 ties sales, service, parts, and fleet into one secure, AI-ready platform.',
+      tags: ['Dynamics 365', 'Azure', 'Copilot AI']
+    },
+    {
+      id: 'hero',
+      still: 'assets/hero.png',
+      clip:  'assets/dive-hero.mp4',
+      duration: 8, accent: '#F83620',
+      eyebrow: 'A365 by Annata',
+      title: 'Your business, your way.',
+      body: '25 years of automotive, trucks & buses, and equipment expertise — unified in one cloud platform. Start small, or go all-in.',
+      tags: [],
+      cta: { label: 'Discover A365', href: 'https://annata.net/solutions/' }
+    }
+  ];
+
+  var CONNECTORS = [
+    'assets/conn-showroom-workshop.mp4',
+    'assets/conn-workshop-parts.mp4',
+    'assets/conn-parts-fleet.mp4',
+    'assets/conn-fleet-cloud.mp4',
+    'assets/conn-cloud-hero.mp4'
+  ];
+
+  var DIVE_W = 1.3, CONN_W = 0.9;
+
+  // ---------- build the chain ----------
+  var chain = [];
+  SECTIONS.forEach(function (s, i) {
+    chain.push({ type: 'dive', section: i, url: s.clip, duration: s.duration, weight: DIVE_W });
+    if (i < SECTIONS.length - 1) {
+      chain.push({ type: 'conn', from: i, to: i + 1, url: CONNECTORS[i], duration: 5, weight: CONN_W });
+    }
+  });
+  var totalWeight = chain.reduce(function (a, c) { return a + c.weight; }, 0);
+  var cum = [0];
+  chain.forEach(function (c) { cum.push(cum[cum.length - 1] + c.weight); });
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = !!(window.matchMedia && (
+    window.matchMedia('(max-width: 820px)').matches ||
+    window.matchMedia('(pointer: coarse)').matches
+  ));
+  var vhUnit = (window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh')) ? 'dvh' : 'vh';
+  var world = document.getElementById('world');
+
+  if (reduceMotion) {
+    buildFallback();
+  } else {
+    buildScrubber();
+  }
+
+  function buildFallback() {
+    var wrap = document.createElement('div');
+    wrap.className = 'sw-fallback';
+    wrap.style.display = 'block';
+    SECTIONS.forEach(function (s) {
+      var sec = document.createElement('section');
+      sec.style.backgroundImage = 'url(' + s.still + ')';
+      sec.innerHTML =
+        '<div class="sw-scrim"></div>' +
+        '<div class="sw-copy">' +
+          '<span class="sw-eyebrow" style="color:' + s.accent + '">' + s.eyebrow + '</span>' +
+          '<h2>' + s.title + '</h2>' +
+          '<p>' + s.body + '</p>' +
+          '<div class="sw-tags">' + s.tags.map(function (t) { return '<span class="sw-tag">' + t + '</span>'; }).join('') + '</div>' +
+          (s.cta ? '<a class="sw-cta" href="' + s.cta.href + '" target="_blank" rel="noopener">' + s.cta.label + '</a>' : '') +
+        '</div>';
+      wrap.appendChild(sec);
+    });
+    world.appendChild(wrap);
+  }
+
+  function buildScrubber() {
+    var space = document.createElement('div');
+    space.className = 'sw-scrollspace';
+    space.style.height = (totalWeight * 100) + vhUnit;
+
+    var stage = document.createElement('div');
+    stage.className = 'sw-stage';
+
+    var vidA = document.createElement('video');
+    var vidB = document.createElement('video');
+    [vidA, vidB].forEach(function (v) {
+      v.className = 'sw-video-layer';
+      v.muted = true; v.playsInline = true;
+      v.preload = isMobile ? 'metadata' : 'auto';
+    });
+    vidA.classList.add('sw-active');
+
+    var scrim = document.createElement('div');
+    scrim.className = 'sw-scrim';
+
+    var copyLayer = document.createElement('div');
+    SECTIONS.forEach(function (s, i) {
+      var c = document.createElement('div');
+      c.className = 'sw-copy';
+      c.dataset.section = i;
+      c.style.setProperty('--sw-accent-color', s.accent);
+      c.innerHTML =
+        '<span class="sw-eyebrow">' + s.eyebrow + '</span>' +
+        '<h2>' + s.title + '</h2>' +
+        '<p>' + s.body + '</p>' +
+        '<div class="sw-tags">' + s.tags.map(function (t) { return '<span class="sw-tag">' + t + '</span>'; }).join('') + '</div>' +
+        (s.cta ? '<a class="sw-cta" href="' + s.cta.href + '" target="_blank" rel="noopener">' + s.cta.label + '</a>' : '');
+      copyLayer.appendChild(c);
+    });
+
+    var hint = document.createElement('div');
+    hint.className = 'sw-scrollhint';
+    hint.textContent = 'Scroll to explore';
+
+    stage.appendChild(vidA);
+    stage.appendChild(vidB);
+    stage.appendChild(scrim);
+    stage.appendChild(copyLayer);
+    stage.appendChild(hint);
+    space.appendChild(stage);
+    world.appendChild(space);
+
+    var rail = document.createElement('div');
+    rail.className = 'sw-rail';
+    var railBtns = SECTIONS.map(function (s, i) {
+      var b = document.createElement('button');
+      b.setAttribute('aria-label', s.title);
+      b.addEventListener('click', function () {
+        var targetWeight = cum[chain.findIndex(function (c) { return c.type === 'dive' && c.section === i; })];
+        var top = space.getBoundingClientRect().top + window.scrollY;
+        var h = space.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: top + (targetWeight / totalWeight) * h + 4, behavior: 'smooth' });
+      });
+      rail.appendChild(b);
+      return b;
+    });
+    document.body.appendChild(rail);
+
+    // ---------- clip source resolution ----------
+    // Desktop: fetch the whole clip as a Blob first so scrubbing is always fully
+    // seekable, regardless of whether the host serves byte-range requests.
+    // Mobile: skip the upfront fetch (saves cellular data) and hand the raw URL
+    // straight to <video>, relying on native HTTP range-request seeking.
+    var blobCache = {};
+    function loadBlob(url) {
+      if (blobCache[url]) return blobCache[url];
+      var p;
+      if (isMobile) {
+        p = Promise.resolve(url);
+      } else {
+        try {
+          p = fetch(url, { mode: 'cors' })
+            .then(function (r) { if (!r.ok) throw new Error('fetch failed'); return r.blob(); })
+            .then(function (b) { return URL.createObjectURL(b); })
+            .catch(function () { return url; }); // fallback: use direct URL, browser range-requests it natively
+        } catch (e) {
+          p = Promise.resolve(url); // fetch unavailable entirely: fall back to direct URL
+        }
+      }
+      blobCache[url] = p;
+      return p;
+    }
+    // eager-load first two on desktop; mobile only needs the first (native streaming
+    // means there's no upfront download to front-load, and it saves data).
+    loadBlob(chain[0].url);
+    if (!isMobile && chain[1]) loadBlob(chain[1].url);
+
+    var current = { front: vidA, back: vidB, idx: -1 };
+
+    // preload neighbor clips as we approach a boundary. Mobile keeps a tighter
+    // window (current + next only) to limit cellular data use.
+    var lastPrefetch = -1;
+    function prefetchAround(i) {
+      var window_ = isMobile ? [i, i + 1] : [i - 1, i, i + 1, i + 2];
+      window_.forEach(function (j) {
+        if (chain[j]) loadBlob(chain[j].url);
+      });
+    }
+
+    var smoothed = 0;
+    var raf = null;
+
+    function frame() {
+      raf = null;
+      var rect = space.getBoundingClientRect();
+      var scrollable = space.offsetHeight - window.innerHeight;
+      var raw = scrollable > 0 ? (-rect.top) / scrollable : 0;
+      raw = Math.max(0, Math.min(1, raw));
+      smoothed += (raw - smoothed) * 0.22;
+      if (Math.abs(smoothed - raw) < 0.0008) smoothed = raw;
+
+      var globalW = smoothed * totalWeight;
+      var idx = chain.length - 1;
+      for (var k = 0; k < chain.length; k++) {
+        if (globalW >= cum[k] && globalW < cum[k + 1]) { idx = k; break; }
+      }
+      var local = chain[idx].weight > 0 ? (globalW - cum[idx]) / chain[idx].weight : 0;
+      local = Math.max(0, Math.min(1, local));
+
+      if (idx !== lastPrefetch) { prefetchAround(idx); lastPrefetch = idx; }
+
+      if (current.idx !== idx) {
+        current.idx = idx;
+        var c = chain[idx];
+        var srcP = loadBlob(c.url);
+        srcP.then(function (src) {
+          var next = current.front.dataset.showing === String(idx) ? current.front
+                    : current.back.dataset.showing === String(idx) ? current.back
+                    : (current.front.classList.contains('sw-active') ? current.back : current.front);
+          if (next.dataset.showing !== String(idx)) {
+            next.src = src;
+            next.dataset.showing = String(idx);
+            next.load();
+          }
+          vidA.classList.toggle('sw-active', next === vidA);
+          vidB.classList.toggle('sw-active', next === vidB);
+          current.front = next === vidA ? vidA : vidB;
+          current.back = next === vidA ? vidB : vidA;
+        });
+      }
+
+      var activeVideo = current.front;
+      if (activeVideo && activeVideo.duration) {
+        var t = local * (chain[idx].duration || activeVideo.duration || 0);
+        if (Math.abs(activeVideo.currentTime - t) > 0.04) {
+          try { activeVideo.currentTime = t; } catch (e) {}
+        }
+      }
+
+      // copy visibility: show section i's copy while inside its dive band,
+      // fading over the first/last 18% of that dive band.
+      var showSection = -1, showAlpha = 0;
+      if (chain[idx].type === 'dive') {
+        showSection = chain[idx].section;
+        var fadeZone = 0.18;
+        var isFirst = showSection === 0;
+        var isLast = showSection === SECTIONS.length - 1;
+        var fadeIn = isFirst ? 1 : (local < fadeZone ? local / fadeZone : 1);
+        var fadeOut = isLast ? 1 : (local > 1 - fadeZone ? (1 - local) / fadeZone : 1);
+        showAlpha = Math.min(fadeIn, fadeOut);
+      }
+
+      copyLayer.querySelectorAll('.sw-copy').forEach(function (el) {
+        var isTarget = Number(el.dataset.section) === showSection;
+        el.classList.toggle('sw-visible', isTarget && showAlpha > 0.05);
+        el.style.opacity = isTarget ? showAlpha : 0;
+      });
+
+      railBtns.forEach(function (b, i2) { b.classList.toggle('sw-active', i2 === Math.max(0, showSection)); });
+
+      hint.style.opacity = smoothed < 0.02 ? 1 : 0;
+      document.getElementById('swMiniCta').classList.toggle('sw-show', smoothed > 0.06);
+
+      raf = requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true });
+    window.addEventListener('resize', function () { if (!raf) raf = requestAnimationFrame(frame); });
+    raf = requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
